@@ -1,12 +1,14 @@
 # agy-cli-statusline
 
-Cross-platform custom status line for Google Antigravity CLI (`agy`) using Node.js with zero external dependencies.
+Cross-platform custom status line for Google Antigravity CLI (`agy`) with zero external dependencies, written in Go (plus the legacy Node.js fallback `statusline.js`).
 
 ```text
 settle(main)  [skip-perm]  [default]  (.venv)
 7.9% ctx  usage(87%w, 85%fh)
 Gemini 4 Hydrogen(high)
 ```
+
+Using a compiled static Go binary eliminates Node.js V8 startup overhead so `agy` statusline updates stay well under the 5-second timeout even during heavy builds.
 
 ## Segments
 
@@ -20,13 +22,17 @@ Gemini 4 Hydrogen(high)
 
 ## Install
 
-Requires Node.js.
+Download the prebuilt binary for your OS/architecture from [GitHub Releases](https://github.com/hujanpanada/agy-cli-statusline/releases) or [GitHub Actions](https://github.com/hujanpanada/agy-cli-statusline/actions), or build locally with Go 1.22+.
 
 ### Linux / macOS
 
 ```bash
-cp statusline.js ~/.gemini/antigravity-cli/statusline.js
-chmod +x ~/.gemini/antigravity-cli/statusline.js
+# From a downloaded release binary (e.g. agy-statusline-linux-amd64):
+cp agy-statusline-linux-amd64 ~/.gemini/antigravity-cli/statusline
+chmod +x ~/.gemini/antigravity-cli/statusline
+
+# Or build locally with Go:
+# go build -trimpath -ldflags="-s -w" -o ~/.gemini/antigravity-cli/statusline .
 ```
 
 In `~/.gemini/antigravity-cli/settings.json`:
@@ -35,7 +41,7 @@ In `~/.gemini/antigravity-cli/settings.json`:
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.gemini/antigravity-cli/statusline.js",
+    "command": "~/.gemini/antigravity-cli/statusline",
     "enabled": true,
     "stack_with_default": false
   }
@@ -44,21 +50,26 @@ In `~/.gemini/antigravity-cli/settings.json`:
 
 ### Windows
 
-Copy `statusline.js` to `%USERPROFILE%\.gemini\antigravity-cli\statusline.js`, then in `%USERPROFILE%\.gemini\antigravity-cli\settings.json`:
+Copy `agy-statusline-windows-amd64.exe` (or `arm64`) to `%USERPROFILE%\.gemini\antigravity-cli\statusline.exe` (or build with `go build -trimpath -ldflags="-s -w" -o %USERPROFILE%\.gemini\antigravity-cli\statusline.exe .`), then in `%USERPROFILE%\.gemini\antigravity-cli\settings.json`:
 
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "node C:/Users/<you>/.gemini/antigravity-cli/statusline.js",
+    "command": "C:/Users/<you>/.gemini/antigravity-cli/statusline.exe",
     "enabled": true,
     "stack_with_default": false
   }
 }
 ```
 
+### Node.js Fallback (`statusline.js`)
+
+`statusline.js` remains available if you prefer running via Node.js instead of the compiled Go binary (`"command": "~/.gemini/antigravity-cli/statusline.js"` on Linux/macOS, or `"node C:/Users/<you>/.gemini/antigravity-cli/statusline.js"` on Windows).
+
 ## Test
 
 ```bash
+go test -v ./...
 node --test test.js
 ```
