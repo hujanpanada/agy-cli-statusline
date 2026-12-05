@@ -214,8 +214,28 @@ func TestQuotaFallbackAndColors(t *testing.T) {
 	if plain != "usage(15%)" {
 		t.Fatalf("got %q, want %q", plain, "usage(15%)")
 	}
-	if !strings.Contains(out, ansiRed) {
+	if !strings.Contains(out, ansiRed+"15%") {
 		t.Fatalf("expected red color for <20%% quota, got %q", out)
+	}
+}
+
+func TestQuotaPerBucketColors(t *testing.T) {
+	out := formatQuota(map[string]*quotaBucket{
+		"gemini-weekly": {RemainingFraction: ptr(0.72), ResetInSeconds: ptr(400000)},
+		"gemini-5h":     {RemainingFraction: ptr(0.33), ResetInSeconds: ptr(15000)},
+	})
+	want := ansiGray + "usage(" + ansiGreen + "72%w" + ansiGray + ", " + ansiYellow + "33%fh" + ansiGray + ")" + ansiReset
+	if out != want {
+		t.Fatalf("got %q, want %q", out, want)
+	}
+
+	outRed := formatQuota(map[string]*quotaBucket{
+		"gemini-weekly": {RemainingFraction: ptr(0.45), ResetInSeconds: ptr(400000)},
+		"gemini-5h":     {RemainingFraction: ptr(0.12), ResetInSeconds: ptr(15000)},
+	})
+	wantRed := ansiGray + "usage(" + ansiYellow + "45%w" + ansiGray + ", " + ansiRed + "12%fh" + ansiGray + ")" + ansiReset
+	if outRed != wantRed {
+		t.Fatalf("got %q, want %q", outRed, wantRed)
 	}
 }
 

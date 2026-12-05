@@ -286,29 +286,25 @@ try {
       }
     }
 
+    const quotaColor = (frac) => {
+      if (frac < 0.20) return RED;
+      if (frac < 0.50) return YELLOW;
+      return GREEN;
+    };
+
     const uItems = [];
-    let minFrac;
     if (wMin !== undefined) {
-      uItems.push(`${Math.round(wMin * 100)}%w`);
-      minFrac = wMin;
+      uItems.push(`${quotaColor(wMin)}${Math.round(wMin * 100)}%w`);
     }
     if (dMin !== undefined) {
-      uItems.push(`${Math.round(dMin * 100)}%fh`);
-      if (minFrac === undefined || dMin < minFrac) minFrac = dMin;
+      uItems.push(`${quotaColor(dMin)}${Math.round(dMin * 100)}%fh`);
     }
     if (uItems.length === 0 && otherMin !== undefined) {
-      uItems.push(`${Math.round(otherMin * 100)}%`);
-      minFrac = otherMin;
+      uItems.push(`${quotaColor(otherMin)}${Math.round(otherMin * 100)}%`);
     }
 
     if (uItems.length > 0) {
-      let uColor = GREEN;
-      if (minFrac < 0.20) {
-        uColor = RED;
-      } else if (minFrac < 0.50) {
-        uColor = YELLOW;
-      }
-      line2.push(`${GRAY}usage(${uColor}${uItems.join(', ')}${GRAY})${RESET}`);
+      line2.push(`${GRAY}usage(${uItems.join(`${GRAY}, `)}${GRAY})${RESET}`);
     }
   }
 

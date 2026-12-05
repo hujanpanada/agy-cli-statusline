@@ -537,35 +537,31 @@ func formatQuota(quota map[string]*quotaBucket) string {
 	}
 
 	var items []string
-	hasMin := false
-	minFrac := 0.0
-
 	if hasW {
-		items = append(items, fmt.Sprintf("%d%%w", roundPercent(wMin)))
-		minFrac, hasMin = wMin, true
+		items = append(items, quotaColor(wMin)+fmt.Sprintf("%d%%w", roundPercent(wMin)))
 	}
 	if hasD {
-		items = append(items, fmt.Sprintf("%d%%fh", roundPercent(dMin)))
-		if !hasMin || dMin < minFrac {
-			minFrac, hasMin = dMin, true
-		}
+		items = append(items, quotaColor(dMin)+fmt.Sprintf("%d%%fh", roundPercent(dMin)))
 	}
 	if len(items) == 0 && hasOther {
-		items = append(items, fmt.Sprintf("%d%%", roundPercent(otherMin)))
-		minFrac, hasMin = otherMin, true
+		items = append(items, quotaColor(otherMin)+fmt.Sprintf("%d%%", roundPercent(otherMin)))
 	}
 
 	if len(items) == 0 {
 		return ""
 	}
 
-	color := ansiGreen
-	if minFrac < 0.20 {
-		color = ansiRed
-	} else if minFrac < 0.50 {
-		color = ansiYellow
+	return ansiGray + "usage(" + strings.Join(items, ansiGray+", ") + ansiGray + ")" + ansiReset
+}
+
+func quotaColor(frac float64) string {
+	if frac < 0.20 {
+		return ansiRed
 	}
-	return fmt.Sprintf("%susage(%s%s%s)%s", ansiGray, color, strings.Join(items, ", "), ansiGray, ansiReset)
+	if frac < 0.50 {
+		return ansiYellow
+	}
+	return ansiGreen
 }
 
 func roundPercent(frac float64) int {

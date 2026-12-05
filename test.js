@@ -93,3 +93,24 @@ test('handles malformed stdin gracefully', () => {
   const out = runStatusline('not json');
   assert.ok(out.includes('0.0% ctx'));
 });
+
+test('colors weekly and 5h quota buckets independently', () => {
+  const cfg = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-q-'));
+  try {
+    const raw = execFileSync(process.execPath, [SCRIPT], {
+      input: JSON.stringify({
+        workspace: { current_dir: '/tmp/settle' },
+        quota: {
+          'gemini-weekly': { remaining_fraction: 0.72, reset_in_seconds: 400000 },
+          'gemini-5h': { remaining_fraction: 0.33, reset_in_seconds: 15000 }
+        }
+      }),
+      encoding: 'utf-8',
+      env: { ...process.env, AGY_CONFIG_DIR: cfg, AGY_DISABLE_PROC_CHECK: '1' }
+    }).trim();
+
+    assert.ok(raw.includes('\x1b[90musage(\x1b[92m72%w\x1b[90m, \x1b[93m33%fh\x1b[90m)\x1b[0m'));
+  } finally {
+    fs.rmSync(cfg, { recursive: true, force: true });
+  }
+});
