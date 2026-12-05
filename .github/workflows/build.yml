@@ -24,6 +24,7 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
+          cache: false
 
       - uses: actions/setup-node@v4
         with:
@@ -50,6 +51,7 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
+          cache: false
 
       - name: Cross-compile binaries
         shell: bash

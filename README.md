@@ -17,19 +17,27 @@ Using a compiled static Go binary eliminates Node.js V8 startup overhead so `agy
 - **`[default]` / `[accept-edits]` / `[auto]` / `[plan]`** — Active agent mode (from latest `SetCycleMode` log entry, payload, or `settings.json`).
 - **`(.venv)`** — Active Python virtualenv (`VIRTUAL_ENV`, `CONDA_DEFAULT_ENV`, `.venv`, or `venv`).
 - **`ctx`** — Context window usage percentage (white, yellow at >=60%, red at >=90%).
-- **`usage(w, fh)`** — Minimum remaining quota across weekly (`%w`) and 5-hour (`%fh`) buckets (green, yellow <50%, red <20%).
+- **`usage(w, fh)`** — Minimum remaining quota across weekly (`%w`) and 5-hour (`%fh`) buckets, colored independently per bucket (green, yellow <50%, red <20%).
 - **`Model(effort)`** — Active model name and reasoning effort.
 
 ## Install
 
-Download the prebuilt binary for your OS/architecture from [GitHub Releases](https://github.com/hujanpanada/agy-cli-statusline/releases) or [GitHub Actions](https://github.com/hujanpanada/agy-cli-statusline/actions), or build locally with Go 1.22+.
+Download the prebuilt binary for your OS/architecture from [GitHub Releases](https://github.com/hujanpanada/agy-cli-statusline/releases), or build locally with Go 1.22+.
 
 ### Linux / macOS
 
 ```bash
-# From a downloaded release binary (e.g. agy-statusline-linux-amd64):
-cp agy-statusline-linux-amd64 ~/.gemini/antigravity-cli/statusline
+mkdir -p ~/.gemini/antigravity-cli
+
+# Linux (x86_64) via curl (or use wget -qO ~/.gemini/antigravity-cli/statusline ...):
+curl -fsSL -o ~/.gemini/antigravity-cli/statusline \
+  https://github.com/hujanpanada/agy-cli-statusline/releases/latest/download/agy-statusline-linux-amd64
 chmod +x ~/.gemini/antigravity-cli/statusline
+
+# Other targets:
+#   Linux arm64:  agy-statusline-linux-arm64
+#   macOS Intel:  agy-statusline-darwin-amd64
+#   macOS Apple:  agy-statusline-darwin-arm64
 
 # Or build locally with Go:
 # go build -trimpath -ldflags="-s -w" -o ~/.gemini/antigravity-cli/statusline .
@@ -50,7 +58,15 @@ In `~/.gemini/antigravity-cli/settings.json`:
 
 ### Windows
 
-Copy `agy-statusline-windows-amd64.exe` (or `arm64`) to `%USERPROFILE%\.gemini\antigravity-cli\statusline.exe` (or build with `go build -trimpath -ldflags="-s -w" -o %USERPROFILE%\.gemini\antigravity-cli\statusline.exe .`), then in `%USERPROFILE%\.gemini\antigravity-cli\settings.json`:
+Download `agy-statusline-windows-amd64.exe` (or `agy-statusline-windows-arm64.exe`) with PowerShell / `curl.exe`:
+
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\antigravity-cli" | Out-Null
+curl.exe -fsSL -o "$env:USERPROFILE\.gemini\antigravity-cli\statusline.exe" `
+  https://github.com/hujanpanada/agy-cli-statusline/releases/latest/download/agy-statusline-windows-amd64.exe
+```
+
+Then in `%USERPROFILE%\.gemini\antigravity-cli\settings.json`:
 
 ```json
 {
